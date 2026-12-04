@@ -10,6 +10,10 @@ import taskRunDone from 'utils/taskRunDone';
 
 const callRealmMethods = {
 	up: {
+		method: 'up',
+		btnTxt: l10n.l('overseerRealmSettings.realmUp', "Realm Up"),
+		btnIcon: 'play',
+		btnClass: 'primary',
 		error: {
 			title: l10n.l('overseerRealmSettings.realmUpFailed', "Realm Up Failed"),
 			body: l10n.l('overseerRealmSettings.realmUpFailedBody', "An error occurrent on Realm Up:"),
@@ -19,27 +23,55 @@ const callRealmMethods = {
 			body: l10n.l('overseerRealmSettings.realmUpFailedBody', "Realm Up completed successfully."),
 		},
 	},
-	down: {
-		error: {
-			title: l10n.l('overseerRealmSettings.realmDownFailed', "Realm Down Failed"),
-			body: l10n.l('overseerRealmSettings.realmDownFailedBody', "An error occurrent on Realm Down:"),
-		},
-		success: {
-			title: l10n.l('overseerRealmSettings.realmDown', "Realm Down"),
-			body: l10n.l('overseerRealmSettings.realmDownFailedBody', "Realm Down completed successfully."),
-		},
-	},
 	stop: {
+		method: 'stop',
+		btnTxt: l10n.l('overseerRealmSettings.realmStop', "Realm Stop"),
+		btnIcon: 'pause',
+		btnClass: 'secondary',
 		error: {
 			title: l10n.l('overseerRealmSettings.realmStopFailed', "Realm Stop Failed"),
 			body: l10n.l('overseerRealmSettings.realmStopFailedBody', "An error occurrent on Realm Stop:"),
 		},
 		success: {
 			title: l10n.l('overseerRealmSettings.realmStop', "Realm Stop"),
-			body: l10n.l('overseerRealmSettings.realmStopFailedBody', "Realm Stop completed successfully."),
+			body: l10n.l('overseerRealmSettings.realmStopCompletedBody', "Realm Stop completed successfully."),
+		},
+	},
+	down: {
+		method: 'down',
+		btnTxt: l10n.l('overseerRealmSettings.realmDown', "Realm Down"),
+		btnIcon: 'stop',
+		btnClass: 'warning',
+		error: {
+			title: l10n.l('overseerRealmSettings.realmDownFailed', "Realm Down Failed"),
+			body: l10n.l('overseerRealmSettings.realmDownFailedBody', "An error occurrent on Realm Down:"),
+		},
+		success: {
+			title: l10n.l('overseerRealmSettings.realmDown', "Realm Down"),
+			body: l10n.l('overseerRealmSettings.realmDownCompletedBody', "Realm Down completed successfully."),
+		},
+	},
+	maintainDb: {
+		method: 'maintainDb',
+		btnTxt: l10n.l('overseerRealmSettings.realmMaintain', "Maintain"),
+		btnIcon: 'database',
+		btnClass: 'warning',
+		error: {
+			title: l10n.l('overseerRealmSettings.realmMaintenanceFailed', "Realm Maintenance Failed"),
+			body: l10n.l('overseerRealmSettings.realmMaintenanceFailedBody', "An error occurrent on Realm Maintenance:"),
+		},
+		success: {
+			title: l10n.l('overseerRealmSettings.realmMaintenance', "Realm Maintenance"),
+			body: l10n.l('overseerRealmSettings.realmMaintenanceCompletedBody', "Realm Maintenance completed successfully."),
 		},
 	},
 };
+
+const callRealmMethodList = [
+	callRealmMethods.up,
+	callRealmMethods.stop,
+	callRealmMethods.down,
+];
 
 /**
  * OverseerRealmSettingsActions draws the overseer edit form top section for a realm.
@@ -73,65 +105,26 @@ class OverseerRealmSettingsActions {
 			n.component(new ModelCollapser(this.realm, [{
 				condition: m => m.type == 'node',
 				factory: m => new Elem(n => n.elem('div', { className: 'flex-row m pad16' }, [
-					// Realm up
-					n.elem('div', { className: 'flex-auto' }, [
-						n.component(new ModelComponent(
-							this.realm,
-							new Elem(n => n.elem('button', {
-								className: 'btn primary small icon-left common--btnwidth',
-								events: {
-									click: () => this._callRealm('up'),
-								},
-							}, [
-								n.component(new FAIcon('play')),
-								n.component(new Txt(l10n.l('overseerRealmSettings.realmUp', "Realm Up"))),
-							])),
-							(m, c) => {
-								let state = getProjectState(m);
-								c.setProperty('disabled', state.transitional || m.taskRun ? 'disabled' : null);
-							},
-						)),
-					]),
 
-					// Realm stop
-					n.elem('div', { className: 'flex-auto' }, [
+					// Realm up/stop/down
+					...(callRealmMethodList.map(o => n.elem('div', { className: 'flex-auto' }, [
 						n.component(new ModelComponent(
 							this.realm,
 							new Elem(n => n.elem('button', {
-								className: 'btn secondary small icon-left common--btnwidth',
+								className: 'btn small icon-left common--btnwidth ' + o.btnClass,
 								events: {
-									click: () => this._callRealm('stop'),
+									click: () => this._callRealm(o.method),
 								},
 							}, [
-								n.component(new FAIcon('pause')),
-								n.component(new Txt(l10n.l('overseerRealmSettings.realmStop', "Realm Stop"))),
+								n.component(new FAIcon(o.btnIcon)),
+								n.component(new Txt(o.btnTxt)),
 							])),
 							(m, c) => {
 								let state = getProjectState(m);
 								c.setProperty('disabled', state.transitional || m.taskRun ? 'disabled' : null);
 							},
 						)),
-					]),
-
-					// Realm down
-					n.elem('div', { className: 'flex-auto' }, [
-						n.component(new ModelComponent(
-							this.realm,
-							new Elem(n => n.elem('button', {
-								className: 'btn warning small icon-left common--btnwidth',
-								events: {
-									click: () => this._callRealm('down'),
-								},
-							}, [
-								n.component(new FAIcon('stop')),
-								n.component(new Txt(l10n.l('overseerRealmSettings.realmDown', "Realm Down"))),
-							])),
-							(m, c) => {
-								let state = getProjectState(m);
-								c.setProperty('disabled', state.transitional || m.taskRun ? 'disabled' : null);
-							},
-						)),
-					]),
+					]))),
 
 					// Upgrade button
 					n.elem('div', { className: 'flex-auto' }, [
@@ -139,6 +132,39 @@ class OverseerRealmSettingsActions {
 						n.component(this.module.realmUpgrade.newButton(this.realm, {
 							size: 'small',
 						})),
+					]),
+
+					// Maintain Database button
+					n.elem('div', { className: 'flex-1 flex-row flex-justify-content-end' }, [
+						n.component(new ModelComponent(
+							this.realm,
+							new Elem(n => n.elem('button', {
+								className: 'iconbtn small',
+								events: {
+									click: () => this.module.confirm.open(
+										() => this._callRealm('maintainDb'),
+										{
+											title: l10n.l('overseerRealmSettings.confirmMaintenance', "Confirm database maintenance"),
+											body: new Elem(n => n.elem('div', [
+												n.component(new Txt(l10n.l('overseerRealmSettings.confirmMaintenanceBody', "Do you really wish run database maintenance?"), { tagName: 'p' })),
+												n.elem('p', { className: 'dialog--error' }, [
+													n.component(new FAIcon('exclamation-triangle')),
+													n.html("&nbsp;&nbsp;"),
+													n.component(new Txt(l10n.l('overseerRealmSettings.confirmMaintenanceWarning', "The players may experience some disruption."))),
+												]),
+											])),
+											confirm: l10n.l('overseerRealmSettings.runMaintenance', "Run maintenance"),
+										},
+									),
+								},
+							}, [
+								n.component(new FAIcon('database')),
+							])),
+							(m, c) => {
+								let state = getProjectState(m);
+								c.setProperty('disabled', state.transitional || m.taskRun ? 'disabled' : null);
+							},
+						)),
 					]),
 				])),
 			}])),
