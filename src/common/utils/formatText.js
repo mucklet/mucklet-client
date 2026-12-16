@@ -529,7 +529,7 @@ function formattedLinks(tokens, opt, keepContent) {
 				start.idx,
 				matchOffset(start, true),
 				link.offset + link.url.length + end.index + end[0].length,
-				new Token('anchor', '<a href="' + escapedUrl + '" target="_blank" rel="noopener noreferrer" title="' + escapedUrl + '">' + escapeHtml(start.match[1]) + '</a>'),
+				new Token('anchor', '<a href="' + escapedUrl + '" onclick="event.stopPropagation()" target="_blank" rel="noopener noreferrer" title="' + escapedUrl + '">' + escapeHtml(start.match[1]) + '</a>'),
 				keepContent,
 			);
 			idx = start.idx + 2;
@@ -552,7 +552,7 @@ function inlineLinks(tokens, opt, keepContent) {
 					idx,
 					link.offset,
 					link.offset + link.url.length,
-					new Token('anchor', '<a href="' + escapedUrl + '" target="_blank" rel="noopener noreferrer" title="' + escapedUrl + '">' + escapedUrl + '</a>'),
+					new Token('anchor', '<a href="' + escapedUrl + '" onclick="event.stopPropagation()" target="_blank" rel="noopener noreferrer" title="' + escapedUrl + '">' + escapedUrl + '</a>'),
 					keepContent,
 				);
 				idx += 2;
