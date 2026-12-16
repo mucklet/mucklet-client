@@ -22,6 +22,12 @@
 	}
 }
 
+.routenodes-nodes {
+	&--listitem {
+		padding: 3px 0;
+	}
+}
+
 .routenodes-nodebadgecontent {
 	&--tools {
 		display: flex;

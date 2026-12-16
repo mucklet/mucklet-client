@@ -4,12 +4,15 @@
 
 // .routereleases-releasebadge {}
 
+.routereleases-releases {
+	&--listitem {
+		padding: 3px 0;
+	}
+}
+
 .routereleases-release {
 	&--template {
 		padding: 2px 0px;
-	}
-	&--listitem {
-		padding: 3px 0;
 	}
 }
 

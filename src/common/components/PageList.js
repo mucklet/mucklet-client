@@ -7,6 +7,7 @@ import FAIcon from './FAIcon';
 import Fader from './Fader';
 import Collapser from './Collapser';
 import './pageList.scss';
+import errToL10n from 'utils/errToL10n';
 
 const defaultLimit = 10;
 
@@ -21,6 +22,7 @@ export default class PageList {
 	 * @param {(offset: number, limit: number) => Promise<{ items: T[], total? : number | null}>} [opt.fetch] Fetch data callback function.
 	 * @param {(offset: number, limit: number) => Promise<T[] | Collection<T>>} [opt.fetchCollection] Fetch collection callback function.
 	 * @param {(item: T) => Component} [opt.componentFactory] Entry component factory function.
+	 * @param {(error: any) => Component} [opt.errorFactory] Error component factory function in case of failed fetch.
 	 * @param {string} [opt.className] Component class name.
 	 * @param {string} [opt.buttonClassName] Button class name.
 	 * @param {string} [opt.headClassName] Head class name.
@@ -194,6 +196,11 @@ export default class PageList {
 			}
 
 			m.set({ items, offset, fetchingOffset: null, total });
+		}).catch((err) => {
+			if (!this.elem || offset !== this.model.props.fetchingOffset) return;
+
+			console.error(err);
+			this.elem.getNode('list').fade(this.opt?.errorFactory?.(err) || new Txt(errToL10n(err), { tagName: 'p', className: 'common--placeholder' }));
 		});
 	}
 

@@ -16,19 +16,19 @@ class RouteReleasesComponent {
 	render(el) {
 		this.elem = new ModelFader(this.model, [
 			{
+				condition: m => m.error,
+				factory: m => this.module.routeError.newError(l10n.l('routeReleases.errorLoadingRelease', "Error loading release"), m.error),
+				hash: m => m.error,
+			},
+			{
 				condition: m => m.release && m.type == this.type,
 				factory: m => new RouteReleasesRelease(this.module, m, m.release),
 				hash: m => m.release,
 			},
 			{
-				condition: m => m.releases && m.type == this.type,
-				factory: m => new RouteReleasesReleases(this.module, m, m.releases),
+				condition: m => m.type == this.type,
+				factory: m => new RouteReleasesReleases(this.module, m),
 				hash: m => m.releases,
-			},
-			{
-				condition: m => m.error,
-				factory: m => this.module.routeError.newError(l10n.l('routeReleases.errorLoadingRelease', "Error loading release"), m.error),
-				hash: m => m.error,
 			},
 		]);
 		return this.elem.render(el);

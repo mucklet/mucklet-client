@@ -15,18 +15,17 @@ class RouteClientsComponent {
 	render(el) {
 		this.elem = new ModelFader(this.model, [
 			{
-				condition: m => m.clients,
-				factory: m => new RouteClientsClients(this.module, m, m.clients),
-				hash: m => m.clients,
+				condition: m => m.error,
+				factory: m => this.module.routeError.newError(l10n.l('routeClients.errorLoadingClients', "Error loading clients"), m.error),
+				hash: m => m.error,
 			},
 			{
 				condition: m => m.client,
-				factory: m => new RouteClientsClient(this.module, m.client),
+				factory: m => new RouteClientsClient(this.module, m.client, m),
 				hash: m => m.client,
 			},
 			{
-				factory: m => this.module.routeError.newError(l10n.l('routeClients.errorLoadingClients', "Error loading clients"), m.error),
-				hash: m => m.error,
+				factory: m => new RouteClientsClients(this.module, m),
 			},
 		]);
 		return this.elem.render(el);

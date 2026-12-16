@@ -7,6 +7,8 @@ import RouteClientsComponent from './RouteClientsComponent';
 import './routeClients.scss';
 
 const pathDef = [
+	[ 'page', '$pageNr', 'client', '$clientId' ],
+	[ 'page', '$pageNr' ],
 	[ 'client', '$clientId' ],
 ];
 
@@ -52,8 +54,26 @@ class RouteClients {
 			name: l10n.l('routeClients.clientReleases', "Client releases"),
 			component: new RouteClientsComponent(this.module, this.model),
 			setState: params => this._setState(params),
-			getUrl: params => this.module.router.createDefUrl(params, pathDef),
-			parseUrl: parts => this.module.router.parseDefUrl(parts, pathDef),
+			getUrl: params => {
+				const p = Object.assign({}, params);
+				// Delete zero object
+				if (!p.pageNr || p.pageNr < 0) {
+					delete p.pageNr;
+				}
+				return this.module.router.createDefUrl(p, pathDef);
+			},
+			parseUrl: parts => {
+				let params = this.module.router.parseDefUrl(parts, pathDef);
+				if (params?.pageNr) {
+					let pageNr = Number(params.pageNr);
+					if (!pageNr || pageNr < 0) {
+						delete params.pageNr;
+					} else {
+						params.pageNr = pageNr;
+					}
+				}
+				return params;
+			},
 			order: 1020,
 		});
 	}
@@ -107,30 +127,32 @@ class RouteClients {
 	}
 
 	async _setState(params) {
-		return this.module.auth.getUserPromise()
-			.then(user => params?.clientId
-				? this.module.api.get(`control.overseer.client.${params.clientId}`)
-					.then(client => this._setModel({ client }))
-				: this.module.api.get(`control.overseer.clients`)
-					.then(clients => this._setModel({ clients })),
-			)
-			.catch(error => {
-				console.error(error);
-				return this._setModel({ error });
-			});
+		try {
+			await this.module.auth.getUserPromise();
+			if (params?.clientId) {
+				const client = await this.module.api.get(`control.overseer.client.${params.clientId}`);
+				return this._setModel({ client, pageNr: params.pageNr });
+			} else {
+				return this._setModel({ pageNr: params.pageNr });
+			}
+		} catch (error) {
+			console.error(error);
+			return this._setModel({ error });
+		}
 	}
 
 	_setModel(props) {
 		props = props || {};
 		return this.model.set({
 			client: relistenResource(this.model.client, props.client),
-			clients: relistenResource(this.model.clients, props.clients),
+			pageNr: props.pageNr || 0,
 			error: props.error || null,
 		});
 	}
 
 	dispose() {
 		this.module.router.removeRoute('clients');
+		this._setModel();
 	}
 }
 

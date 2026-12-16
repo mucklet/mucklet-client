@@ -27,6 +27,12 @@
 	}
 }
 
+.routerealms-realms {
+	&--listitem {
+		padding: 3px 0;
+	}
+}
+
 .routerealms-realmbadgecontent {
 	padding-top: 4px;
 	&--tools {

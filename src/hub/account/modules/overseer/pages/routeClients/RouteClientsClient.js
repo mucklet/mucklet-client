@@ -18,9 +18,10 @@ import ModelFader from 'components/ModelFader';
  * RouteClientsClient draws the settings form for a client.
  */
 class RouteClientsClient {
-	constructor(module, client) {
+	constructor(module, client, model) {
 		this.module = module;
 		this.client = client;
+		this.model = model;
 	}
 
 	render(el) {
@@ -43,7 +44,7 @@ class RouteClientsClient {
 							events: {
 								click: (c, ev) => {
 									ev.stopPropagation();
-									this.module.self.setRoute();
+									this.module.self.setRoute({ pageNr: this.model.pageNr });
 								},
 							},
 						}, [
@@ -285,7 +286,7 @@ class RouteClientsClient {
 						n.elem('button', { events: {
 							click: () => this.module.confirm.open(() => this._callClient('delete')
 								.then(() => {
-									this.module.self.setRoute(this.client.type);
+									this.module.self.setRoute(this.client.type, { pageNr: this.model.pageNr });
 									this.module.toaster.open({
 										title: l10n.l('routeClients.clientDeleted', "Client deleted"),
 										content: new Elem(n => n.elem('div', [
