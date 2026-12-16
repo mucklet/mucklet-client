@@ -18,9 +18,10 @@ import ModelFader from 'components/ModelFader';
  * RouteClientsClient draws the settings form for a client.
  */
 class RouteClientsClient {
-	constructor(module, client) {
+	constructor(module, client, model) {
 		this.module = module;
 		this.client = client;
+		this.model = model;
 	}
 
 	render(el) {
@@ -43,7 +44,7 @@ class RouteClientsClient {
 							events: {
 								click: (c, ev) => {
 									ev.stopPropagation();
-									this.module.self.setRoute();
+									this.module.self.setRoute({ pageNr: this.model.pageNr });
 								},
 							},
 						}, [

@@ -58,7 +58,7 @@ class RouteRealmBackups {
 				if (!p.pageNr || p.pageNr < 0) {
 					delete p.pageNr;
 				}
-				return this.module.router.createDefUrl(params, pathDef);
+				return this.module.router.createDefUrl(p, pathDef);
 			},
 			parseUrl: parts => {
 				let params = this.module.router.parseDefUrl(parts, pathDef);

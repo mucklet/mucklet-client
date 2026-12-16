@@ -25,8 +25,8 @@ class RouteNodesNodes {
 				this.nodes,
 				m => new RouteNodesNodeBadge(this.module, this.model, m),
 				{
-					className: 'routepayments-payments--list',
-					subClassName: () => 'routepayments-payments--listitem',
+					className: 'routenodes-nodes--list',
+					subClassName: () => 'routenodes-nodes--listitem',
 				},
 			)),
 			n.component(new CollectionComponent(

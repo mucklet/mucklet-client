@@ -44,8 +44,8 @@ class RouteRealmsRealms {
 					this.realms,
 					m => new RouteRealmsRealmBadge(this.module, this.model, m),
 					{
-						className: 'routepayments-payments--list',
-						subClassName: () => 'routepayments-payments--listitem',
+						className: 'routerealms-realms--list',
+						subClassName: () => 'routerealms-realms--listitem',
 					},
 				)),
 				n.component(new CollectionComponent(

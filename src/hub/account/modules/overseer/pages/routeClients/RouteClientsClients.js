@@ -1,11 +1,12 @@
 import { Elem, Txt } from 'modapp-base-component';
-import { CollectionList, CollectionComponent } from 'modapp-resource-component';
+import { ModelComponent } from 'modapp-resource-component';
 import l10n from 'modapp-l10n';
-import Collapser from 'components/Collapser';
 import PageHeader from 'components/PageHeader';
 import FAIcon from 'components/FAIcon';
+import PageList from 'components/PageList';
 import RouteClientsClientBadge from './RouteClientsClientBadge';
-import RouteClientsNoClientsPlaceholder from './RouteClientsNoClientsPlaceholder';
+
+const itemsPerPage = 20;
 
 /**
  * RouteClientsClients draws a list of client badge components.
@@ -31,7 +32,9 @@ class RouteClientsClients {
 							click: (c, ev) => {
 								ev.stopPropagation();
 								this.module.dialogCreateClient.open({
-									onCreate: client => this.module.self.setRoute({ clientId: client.id }),
+									onCreate: client => this.module.self.setRoute({
+										clientId: client.id,
+									}),
 								});
 							},
 						},
@@ -46,20 +49,30 @@ class RouteClientsClients {
 			n.elem('div', { className: 'common--hr' }),
 
 			// Clients
-			n.component(new CollectionList(
-				this.clients,
-				m => new RouteClientsClientBadge(this.module, this.model, m),
-				{
-					className: 'routepayments-payments--list',
-					subClassName: () => 'routepayments-payments--listitem',
+			n.component(new ModelComponent(
+				this.model,
+				new PageList({
+					fetchCollection: (offset, limit) => {
+						// Update URL with new page nr.
+						this.module.self.setRoute({
+							pageNr: Math.floor(offset / itemsPerPage),
+							clientId: this.model.client?.id,
+						});
+						return this.module.api.get(`control.overseer.clients?offset=${offset}&limit=${limit}`);
+					},
+					componentFactory: (m) => new RouteClientsClientBadge(this.module, this.model, m),
+					itemName: l10n.l('routeClients.client', "Client"),
+					placeholder: l10n.l('routeClients.noClientsDisclaimer', "There are currently no clients registered."),
+					page: this.model.pageNr,
+					limit: itemsPerPage,
+					className: 'routeclients-clients--list',
+					listSubClassName: () => 'routeclients-clients--listitem',
+				}),
+				(m, c) => {
+					if (m.client == this.client) {
+						c.setPage(m.pageNr || 0);
+					}
 				},
-			)),
-
-			// No clients placeholder
-			n.component(new CollectionComponent(
-				this.clients,
-				new Collapser(),
-				(col, c) => c.setComponent(col?.length ? null : new RouteClientsNoClientsPlaceholder()),
 			)),
 		]));
 

@@ -62,7 +62,7 @@ class RouteTaskRuns {
 					if (!p.step || p.step < 0) {
 						delete p.step;
 					}
-					return this.module.router.createDefUrl(params, t.pathDef);
+					return this.module.router.createDefUrl(p, t.pathDef);
 				},
 				parseUrl: parts => {
 					let params = this.module.router.parseDefUrl(parts, t.pathDef);

@@ -16,9 +16,11 @@ class RouteClientsClientBadge {
 			className: 'routeclients-clientbadge badge dark large btn',
 			events: {
 				click: (c, ev) => {
-					this.module.self.setRoute({ clientId: this.model.client == this.client
-						? null
-						: this.client.id,
+					this.module.self.setRoute({
+						clientId: this.model.client == this.client
+							? null
+							: this.client.id,
+						pageNr: this.model.pageNr,
 					});
 					ev.stopPropagation();
 				},
