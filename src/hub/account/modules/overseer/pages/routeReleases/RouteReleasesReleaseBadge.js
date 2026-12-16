@@ -17,7 +17,10 @@ class RouteReleasesReleaseBadge {
 			className: 'routereleases-releasebadge badge dark btn',
 			events: {
 				click: (c, ev) => {
-					this.module.self.setRoute(this.type.key, { releaseId: this.release.id });
+					this.module.self.setRoute(this.type.key, {
+						releaseId: this.release.id,
+						pageNr: this.model.pageNr,
+					});
 					ev.stopPropagation();
 				},
 			},

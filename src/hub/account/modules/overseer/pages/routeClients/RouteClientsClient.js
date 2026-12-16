@@ -286,7 +286,7 @@ class RouteClientsClient {
 						n.elem('button', { events: {
 							click: () => this.module.confirm.open(() => this._callClient('delete')
 								.then(() => {
-									this.module.self.setRoute(this.client.type);
+									this.module.self.setRoute(this.client.type, { pageNr: this.model.pageNr });
 									this.module.toaster.open({
 										title: l10n.l('routeClients.clientDeleted', "Client deleted"),
 										content: new Elem(n => n.elem('div', [

@@ -7,8 +7,9 @@ import types from './routeReleasesTypes';
 import './routeReleases.scss';
 
 const pathDef = [
-	[ 'release', '$releaseId' ],
+	[ 'page', '$pageNr', 'release', '$releaseId' ],
 	[ 'page', '$pageNr' ],
+	[ 'release', '$releaseId' ],
 ];
 
 const errReleaseNotFound = new Err('routeReleases.releaseNotFound', "Release not found.");
@@ -52,13 +53,25 @@ class RouteReleases {
 				name: t.name,
 				component: new RouteReleasesComponent(this.module, this.model, key),
 				setState: params => this._setState(t.key, params),
-				getUrl: params => this.module.router.createDefUrl(params, pathDef),
-				parseUrl: parts => {
-					let o = this.module.router.parseDefUrl(parts, pathDef);
-					if (typeof o?.pageNr == 'string') {
-						o.pageNr = Number(o.pageNr) || 0;
+				getUrl: params => {
+					const p = Object.assign({}, params);
+					// Delete zero object
+					if (!p.pageNr || p.pageNr < 0) {
+						delete p.pageNr;
 					}
-					return o;
+					return this.module.router.createDefUrl(p, pathDef);
+				},
+				parseUrl: parts => {
+					let params = this.module.router.parseDefUrl(parts, pathDef);
+					if (params?.pageNr) {
+						let pageNr = Number(params.pageNr);
+						if (!pageNr || pageNr < 0) {
+							delete params.pageNr;
+						} else {
+							params.pageNr = pageNr;
+						}
+					}
+					return params;
 				},
 				order: t.order,
 			});
@@ -81,24 +94,21 @@ class RouteReleases {
 	}
 
 	async _setState(type, params) {
-		return this.module.auth.getUserPromise()
-			.then(user => params?.releaseId
-				? this.module.api.get(`control.overseer.release.${params.releaseId}`)
-					.then(release => {
-						if (release.type != type) {
-							throw errReleaseNotFound;
-						}
-						this._setModel({ type, release });
-					})
-				: this.module.api.get(`control.overseer.releases.${type}`)
-					.then(releases => {
-						this._setModel({ type, releases });
-					}),
-			)
-			.catch(error => {
-				console.error(error);
-				return this._setModel({ type, error });
-			});
+		try {
+			await this.module.auth.getUserPromise();
+			if (params?.releaseId) {
+				const release = await this.module.api.get(`control.overseer.release.${params.releaseId}`);
+				if (release.type != type) {
+					throw errReleaseNotFound;
+				}
+				return this._setModel({ type, release, pageNr: params.pageNr });
+			} else {
+				return this._setModel({ type, pageNr: params.pageNr });
+			}
+		} catch (error) {
+			console.error(error);
+			return this._setModel({ type, error });
+		}
 	}
 
 	_setModel(props) {
@@ -106,7 +116,7 @@ class RouteReleases {
 		return this.model.set({
 			type: props.type || 'realm',
 			release: relistenResource(this.model.release, props.release),
-			releases: relistenResource(this.model.releases, props.releases),
+			pageNr: props.pageNr || 0,
 			error: props.error || null,
 		});
 	}
@@ -116,6 +126,7 @@ class RouteReleases {
 			let t = types[key];
 			this.module.router.removeRoute(t.id);
 		}
+		this._setModel();
 	}
 }
 

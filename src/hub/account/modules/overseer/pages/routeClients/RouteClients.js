@@ -152,6 +152,7 @@ class RouteClients {
 
 	dispose() {
 		this.module.router.removeRoute('clients');
+		this._setModel();
 	}
 }
 

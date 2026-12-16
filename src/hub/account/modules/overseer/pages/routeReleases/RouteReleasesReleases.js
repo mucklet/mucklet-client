@@ -1,12 +1,13 @@
 import { Elem, Txt } from 'modapp-base-component';
-import { CollectionList, CollectionComponent } from 'modapp-resource-component';
+import { ModelComponent } from 'modapp-resource-component';
 import l10n from 'modapp-l10n';
-import Collapser from 'components/Collapser';
 import PageHeader from 'components/PageHeader';
 import FAIcon from 'components/FAIcon';
+import PageList from 'components/PageList';
 import RouteReleasesReleaseBadge from './RouteReleasesReleaseBadge';
-import RouteReleasesNoReleasesPlaceholder from './RouteReleasesNoReleasesPlaceholder';
 import types from './routeReleasesTypes';
+
+const itemsPerPage = 20;
 
 /**
  * RouteReleasesReleases draws a list of release badge components.
@@ -42,19 +43,34 @@ class RouteReleasesReleases {
 				]),
 			]),
 			n.elem('div', { className: 'common--hr' }),
-			n.component(new CollectionList(
-				this.releases,
-				m => new RouteReleasesReleaseBadge(this.module, this.model, m, this.type),
-				{
-					className: 'routereleases-release--list',
-					subClassName: () => 'routereleases-release--listitem',
+
+			// Releases
+			n.component(new ModelComponent(
+				this.model,
+				new PageList({
+					fetchCollection: (offset, limit) => {
+						// Update URL with new page nr.
+						this.module.self.setRoute(this.type.key, {
+							pageNr: Math.floor(offset / itemsPerPage),
+							releaseId: this.model.release?.id,
+						});
+						return this.module.api.get(`control.overseer.releases.${this.type.key}?offset=${offset}&limit=${limit}`);
+					},
+					componentFactory: (m) => new RouteReleasesReleaseBadge(this.module, this.model, m, this.type),
+					itemName: l10n.l('routeReleases.release', "Release"),
+					placeholder: l10n.l('routeReleases.disclaimer1', "There are currently no releases. Create a new release by clicking Create release."),
+					page: this.model.pageNr,
+					limit: itemsPerPage,
+					className: 'routereleases-releases--list',
+					listSubClassName: () => 'routereleases-releases--listitem',
+				}),
+				(m, c) => {
+					if (m.release == this.release) {
+						c.setPage(m.pageNr || 0);
+					}
 				},
 			)),
-			n.component(new CollectionComponent(
-				this.releases,
-				new Collapser(),
-				(col, c) => c.setComponent(col?.length ? null : new RouteReleasesNoReleasesPlaceholder()),
-			)),
+
 		]));
 
 		return this.elem.render(el);
