@@ -42,7 +42,7 @@ class PageEditLfrp {
 				])),
 				(m, c) => c[m.rp == 'lfrp' ? 'removeNodeClass' : 'addNodeClass']('lfrp', 'hide'),
 			),
-			filter: (ctrl, char) => ctrl.id == char.id,
+			filter: (ctrl, char) => ctrl.id == char.id && this.module.player.ownsChar(char.id),
 		});
 	}
 
